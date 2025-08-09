@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Journal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <h3>My Journal</h3>
+    <button onclick="logout()">Logout</button>
+  </nav>
+
+  <div class="journal-container">
+    <h2>Hello, <span id="usernameDisplay"></span> 👋</h2>
+    <p>Write your thoughts, reflect, and be encouraged.</p>
+
+    <form id="journalForm">
+      <input type="date" id="entryDate" required>
+      <select id="mood">
+        <option value="happy">😊 Happy</option>
+        <option value="sad">😢 Sad</option>
+        <option value="anxious">😟 Anxious</option>
+        <option value="grateful">🙏 Grateful</option>
+      </select>
+      <input type="text" id="theme" placeholder="Theme of the day (e.g., Hope, Gratitude)" required>
+      <textarea id="entryText" placeholder="What's on your mind today?" required></textarea>
+      <button type="submit">Save Entry</button>
+    </form>
+
+    <div id="entries"></div>
+  </div>
+
+  <script>
+    const username = localStorage.getItem("loggedInUser");
+    if (!username) window.location.href = "index.html";
+    else document.getElementById("usernameDisplay").textContent = username;
+
+    const form = document.getElementById("journalForm");
+    const entriesDiv = document.getElementById("entries");
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const date = document.getElementById("entryDate").value;
+      const mood = document.getElementById("mood").value;
+      const theme = document.getElementById("theme").value;
+      const text = document.getElementById("entryText").value;
+
+      const verse = getComfortVerse(mood);
+
+      const entryHTML = `
+        <div class="entry">
+          <h3>${theme} (${date})</h3>
+          <p><strong>Mood:</strong> ${mood}</p>
+          <p>${text}</p>
+          <blockquote><em>${verse}</em></blockquote>
+        </div>
+      `;
+      entriesDiv.innerHTML = entryHTML + entriesDiv.innerHTML;
+      form.reset();
+    });
+
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "index.html";
+    }
+
+    function getComfortVerse(mood) {
+      const verses = {
+        happy: "Psalm 100:1 – Shout for joy to the Lord, all the earth.",
+        sad: "Psalm 34:18 – The Lord is close to the brokenhearted.",
+        anxious: "Philippians 4:6 – Do not be anxious about anything.",
+        grateful: "1 Thessalonians 5:18 – Give thanks in all circumstances."
+      };
+      return verses[mood] || "Proverbs 3:5 – Trust in the Lord with all your heart.";
+    }
+  </script>
+</body>
+</html>
